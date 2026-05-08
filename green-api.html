@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>GREEN-API Demo</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --green: #25D366;
+      --green-dark: #128C7E;
+      --green-light: #DCF8C6;
+      --bg: #f0f2f5;
+      --panel: #ffffff;
+      --border: #d1d5db;
+      --text: #111827;
+      --muted: #6b7280;
+      --radius: 10px;
+      --shadow: 0 2px 12px rgba(0,0,0,0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'IBM Plex Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    header {
+      background: var(--green-dark);
+      color: white;
+      padding: 14px 32px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+
+    header .logo {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      font-family: 'IBM Plex Mono', monospace;
+    }
+
+    header .logo span { color: var(--green); }
+
+    header .subtitle {
+      font-size: 13px;
+      opacity: 0.75;
+      margin-left: auto;
+      font-family: 'IBM Plex Mono', monospace;
+    }
+
+    .main {
+      max-width: 1100px;
+      margin: 32px auto;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 24px;
+    }
+
+    .panel {
+      background: var(--panel);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 24px;
+      border: 1px solid var(--border);
+    }
+
+    .section-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: var(--muted);
+      margin-bottom: 12px;
+      font-family: 'IBM Plex Mono', monospace;
+    }
+
+    .input-group {
+      margin-bottom: 10px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+      margin-bottom: 5px;
+      font-family: 'IBM Plex Mono', monospace;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 7px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 13px;
+      color: var(--text);
+      background: #fafafa;
+      transition: border-color 0.2s;
+      outline: none;
+    }
+
+    input:focus, textarea:focus {
+      border-color: var(--green);
+      background: #fff;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 64px;
+    }
+
+    .divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 18px 0;
+    }
+
+    .method-block {
+      margin-bottom: 18px;
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fafafa;
+    }
+
+    .method-block .method-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--green-dark);
+      font-family: 'IBM Plex Mono', monospace;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .method-block .method-title::before {
+      content: '';
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+
+    button {
+      width: 100%;
+      padding: 10px 16px;
+      background: var(--green-dark);
+      color: white;
+      border: none;
+      border-radius: 7px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.18s, transform 0.1s;
+      letter-spacing: 0.3px;
+    }
+
+    button:hover { background: #0a6b5e; }
+    button:active { transform: scale(0.98); }
+
+    button.loading {
+      background: var(--muted);
+      cursor: not-allowed;
+    }
+
+    /* Response panel */
+    .response-panel {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .response-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .response-label {
+      font-size: 13px;
+      font-weight: 600;
+      font-family: 'IBM Plex Mono', monospace;
+      color: var(--text);
+    }
+
+    .response-tag {
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 20px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-weight: 600;
+      background: #e5e7eb;
+      color: var(--muted);
+    }
+
+    .response-tag.success { background: var(--green-light); color: #166534; }
+    .response-tag.error { background: #fee2e2; color: #991b1b; }
+
+    #response-output {
+      flex: 1;
+      min-height: 400px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12.5px;
+      line-height: 1.7;
+      color: var(--text);
+      background: #f8fafc;
+      overflow-y: auto;
+      resize: vertical;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    #response-output.placeholder {
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    .clear-btn {
+      margin-top: 10px;
+      width: auto;
+      padding: 7px 14px;
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      border-radius: 6px;
+    }
+
+    .clear-btn:hover { background: #f3f4f6; color: var(--text); }
+
+    @media (max-width: 760px) {
+      .main { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">GREEN<span>-</span>API</div>
+  <div class="subtitle">WhatsApp API · Developer Demo</div>
+</header>
+
+<div class="main">
+  <!-- Left panel: controls -->
+  <div class="panel">
+
+    <div class="section-title">Instance Credentials</div>
+    <div class="input-group">
+      <label>idInstance</label>
+      <input type="text" id="idInstance" placeholder="e.g. 1101234567"/>
+    </div>
+    <div class="input-group">
+      <label>ApiTokenInstance</label>
+      <input type="text" id="apiToken" placeholder="your token here"/>
+    </div>
+
+    <hr class="divider"/>
+
+    <!-- getSettings -->
+    <div class="method-block">
+      <div class="method-title">getSettings</div>
+      <button onclick="callMethod('getSettings')">getSettings</button>
+    </div>
+
+    <!-- getStateInstance -->
+    <div class="method-block">
+      <div class="method-title">getStateInstance</div>
+      <button onclick="callMethod('getStateInstance')">getStateInstance</button>
+    </div>
+
+    <hr class="divider"/>
+
+    <!-- sendMessage -->
+    <div class="method-block">
+      <div class="method-title">sendMessage</div>
+      <div class="input-group">
+        <label>Phone number (chatId)</label>
+        <input type="text" id="sendMsg-phone" placeholder="77771234567"/>
+      </div>
+      <div class="input-group">
+        <label>Message</label>
+        <textarea id="sendMsg-text" placeholder="Hello World!"></textarea>
+      </div>
+      <button onclick="callMethod('sendMessage')">sendMessage</button>
+    </div>
+
+    <!-- sendFileByUrl -->
+    <div class="method-block">
+      <div class="method-title">sendFileByUrl</div>
+      <div class="input-group">
+        <label>Phone number (chatId)</label>
+        <input type="text" id="sendFile-phone" placeholder="77771234567"/>
+      </div>
+      <div class="input-group">
+        <label>File URL</label>
+        <input type="text" id="sendFile-url" placeholder="https://my.site.com/img/horse.png"/>
+      </div>
+      <div class="input-group">
+        <label>File name (with extension)</label>
+        <input type="text" id="sendFile-name" placeholder="horse.png"/>
+      </div>
+      <button onclick="callMethod('sendFileByUrl')">sendFileByUrl</button>
+    </div>
+
+  </div>
+
+  <!-- Right panel: response -->
+  <div class="panel response-panel">
+    <div class="response-header">
+      <div class="response-label">Ответ / Response</div>
+      <span class="response-tag" id="response-tag">—</span>
+    </div>
+    <textarea id="response-output" class="placeholder" readonly>// Response will appear here after calling a method...</textarea>
+    <button class="clear-btn" onclick="clearResponse()">Clear</button>
+  </div>
+</div>
+
+<script>
+  const BASE = 'https://api.green-api.com';
+
+  function getCredentials() {
+    const id = document.getElementById('idInstance').value.trim();
+    const token = document.getElementById('apiToken').value.trim();
+    if (!id || !token) {
+      showResponse('⚠ Please enter idInstance and ApiTokenInstance first.', 'error');
+      return null;
+    }
+    return { id, token };
+  }
+
+  function setTag(status) {
+    const tag = document.getElementById('response-tag');
+    tag.className = 'response-tag ' + status;
+    tag.textContent = status === 'success' ? '200 OK' : status === 'error' ? 'Error' : '—';
+  }
+
+  function showResponse(data, status = 'success') {
+    const el = document.getElementById('response-output');
+    el.classList.remove('placeholder');
+    el.value = typeof data === 'string' ? data : JSON.stringify(data, null, 2);
+    setTag(status);
+  }
+
+  function clearResponse() {
+    const el = document.getElementById('response-output');
+    el.classList.add('placeholder');
+    el.value = '// Response will appear here after calling a method...';
+    setTag('');
+  }
+
+  async function callMethod(method) {
+    const creds = getCredentials();
+    if (!creds) return;
+    const { id, token } = creds;
+
+    let url = '';
+    let options = { method: 'GET' };
+
+    if (method === 'getSettings') {
+      url = `${BASE}/waInstance${id}/getSettings/${token}`;
+    } else if (method === 'getStateInstance') {
+      url = `${BASE}/waInstance${id}/getStateInstance/${token}`;
+    } else if (method === 'sendMessage') {
+      const phone = document.getElementById('sendMsg-phone').value.trim();
+      const message = document.getElementById('sendMsg-text').value.trim();
+      if (!phone || !message) { showResponse('⚠ Please fill in phone and message.', 'error'); return; }
+      url = `${BASE}/waInstance${id}/sendMessage/${token}`;
+      options = {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ chatId: `${phone}@c.us`, message })
+      };
+    } else if (method === 'sendFileByUrl') {
+      const phone = document.getElementById('sendFile-phone').value.trim();
+      const fileUrl = document.getElementById('sendFile-url').value.trim();
+      const fileName = document.getElementById('sendFile-name').value.trim();
+      if (!phone || !fileUrl || !fileName) { showResponse('⚠ Please fill in phone, file URL, and file name.', 'error'); return; }
+      url = `${BASE}/waInstance${id}/sendFileByUrl/${token}`;
+      options = {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ chatId: `${phone}@c.us`, urlFile: fileUrl, fileName })
+      };
+    }
+
+    showResponse(`⏳ Calling ${method}...`, '');
+    try {
+      const res = await fetch(url, options);
+      const data = await res.json();
+      showResponse(data, res.ok ? 'success' : 'error');
+      document.getElementById('response-tag').textContent = res.ok ? `${res.status} OK` : `${res.status} Error`;
+    } catch (err) {
+      showResponse(`❌ Network error: ${err.message}`, 'error');
+    }
+  }
+</script>
+
+</body>
+</html>
